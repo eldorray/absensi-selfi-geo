@@ -142,23 +142,31 @@ Form: pilih guru (dibatasi sesuai policy) + isi teguran. Validasi Form Request.
 ### Layar guru
 
 Partial `attendance/partials/reprimands.blade.php`, disertakan di beranda
-(`attendance.dashboard`) dan halaman absen (`attendance.selfie`):
+(`attendance.dashboard`) dan halaman absen (`attendance.selfie`).
+
+**Direvisi 2026-11-28 atas permintaan pemilik proyek:** teguran tampil sebagai
+**pop-up modal** yang melayang di atas halaman setiap kali halaman dimuat atau
+di-refresh — bukan kotak di dalam alur halaman.
 
 ```
-┌──────────────────────────────────────────┐
-│ ⚠ Teguran dari Bpk. Kepala Sekolah        │
-│   28 Nov 2026 07.40                        │
-│   Mohon hadir tepat waktu. Sudah tiga      │
-│   kali terlambat pekan ini.                │
-│                        [ Saya mengerti ]   │
-└──────────────────────────────────────────┘
+        ┌───────────────────────────────┐
+        │ ⚠  Teguran dari Hj. Siti R.   │
+        │    28 Nov 2026 07.40          │
+        │                               │
+        │ Mohon hadir tepat waktu.      │
+        │ Sudah tiga kali terlambat.    │
+        │ 1 teguran lain menunggu…      │
+        │                               │
+        │ [ Tutup ]  [ Saya mengerti ]  │
+        └───────────────────────────────┘
 ```
 
-`x-guru.notice tone="warn"` dengan `role="alert"`. Tetap tampil sampai guru
-menekan **Saya mengerti** (`PATCH attendance/reprimands/{reprimand}/read`),
-lalu hilang dan `read_at` terisi. Menetap-sampai-diakui adalah usulan
-pembangun; "flash" dari pemilik proyek ditafsirkan sebagai pemberitahuan
-mencolok, bukan pesan sekali-lihat yang bisa terlewat.
+- `<dialog class="g-dialog">` dibuka dengan `showModal()` saat halaman dimuat.
+- **Saya mengerti** (`PATCH attendance/reprimands/{reprimand}/read`) mengisi
+  `read_at`; teguran itu tidak muncul lagi.
+- **Tutup** (atau Esc) hanya menyembunyikan pop-up untuk kali ini; ia muncul
+  lagi di pemuatan halaman berikutnya. Guru tetap bisa absen tanpa mengakui dulu.
+- Beberapa teguran belum dibaca tampil satu per satu, yang terlama dulu.
 
 ## Pengujian (Pest)
 
