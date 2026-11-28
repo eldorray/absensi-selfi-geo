@@ -9,7 +9,6 @@ it('renders the forgot password page zoomable with labelled, autocompleting inpu
         ->assertSee('for="email"', false)
         ->assertSee('id="email"', false)
         ->assertSee('aria-label="Aktifkan tema gelap"', false)
-        ->assertSee('prefers-reduced-motion: reduce', false)
         ->assertDontSee('scale(0.92)', false);
 });
 
@@ -53,7 +52,8 @@ it('renders every guest auth page on the shared layout with the appearance theme
         ->assertSuccessful()
         ->assertSee('<html lang="id" data-theme="light">', false)
         ->assertSee('data-auth-layout="guest"', false)
-        ->assertSee('--md-sys-color-primary: #176b43', false)
+        ->assertSee('class="guru gate"', false)
+        ->assertDontSee('--md-sys-color', false)
         ->assertSee("localStorage.getItem('appearance') ?? localStorage.getItem('welcome-theme')", false)
         ->assertSee("localStorage.setItem('appearance'", false)
         ->assertSee("matchMedia('(prefers-color-scheme: dark)')", false)

@@ -1,0 +1,534 @@
+/*
+ * Gerbang: halaman depan dan halaman auth (masuk, lupa password, dst.).
+ * Satu keluarga dengan PWA guru: token warna, font, dan fokus diambil dari
+ * .guru (body memakai class "guru gate"). Yang khas di sini hanya satu:
+ * "lembar jam datang" — jam berjalan di atas hal-hal yang dicatat saat absen,
+ * dengan bahasa visual yang sama dengan kartu presensi di beranda.
+ */
+
+@layer components {
+    /* ── Kerangka ──────────────────────────────────────────────────── */
+
+    .gate-page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        min-height: 100svh;
+        max-width: 70rem;
+        margin-inline: auto;
+        padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    }
+
+    .gate-page--auth {
+        max-width: 28rem;
+    }
+
+    .gate-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    /* Auth: kembali — merek di tengah — tema. */
+    .gate-bar--auth {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+
+    .gate-brand,
+    .gate .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .gate .brand-lockup {
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .gate-brand img,
+    .gate .brand-logo {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        object-fit: contain;
+    }
+
+    .gate-brand strong,
+    .gate .app-title strong {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .gate-brand span,
+    .gate .app-title span {
+        display: block;
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 1.3;
+        color: var(--g-muted);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .gate .g-iconbtn svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .gate .moon-icon,
+    .dark .gate .sun-icon {
+        display: none;
+    }
+
+    .dark .gate .moon-icon {
+        display: block;
+    }
+
+    .gate-foot {
+        margin: 0;
+        font-size: 13px;
+        color: var(--g-muted);
+    }
+
+    .gate-page--auth .gate-foot {
+        text-align: center;
+    }
+
+    /* ── Halaman depan ─────────────────────────────────────────────── */
+
+    .gate-home {
+        flex: 1;
+        display: grid;
+        grid-template-areas: "pitch" "sheet" "cta";
+        align-content: start;
+        gap: 24px 0;
+    }
+
+    .gate-home > .gate-cta {
+        margin-top: -12px;
+    }
+
+    .gate-pitch {
+        grid-area: pitch;
+    }
+
+    .gate-pitch h1 {
+        max-width: 13ch;
+        font-family: var(--font-guru-display);
+        font-optical-sizing: auto;
+        font-size: clamp(2.125rem, 9.4vw, 2.75rem);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+    }
+
+    .gate-pitch p {
+        max-width: 34ch;
+        margin: 12px 0 0;
+        font-size: 16px;
+        color: var(--g-muted);
+    }
+
+    /* Di ponsel pendek lembar jam datang mendorong tombol ke bawah lipatan:
+       tombol menempel di dasar layar supaya "Masuk" selalu terjangkau. */
+    .gate-cta {
+        grid-area: cta;
+        position: sticky;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-block: 12px;
+        background: var(--g-ground);
+    }
+
+    .gate-cta p {
+        margin: 0;
+        color: var(--g-muted);
+    }
+
+    .gate-cta strong {
+        color: var(--g-ink);
+        font-weight: 600;
+    }
+
+    /* Lembar jam datang: dipakai bersama .g-card.g-card--hero. */
+    .gate-sheet {
+        grid-area: sheet;
+        gap: 0;
+        padding: 20px 20px 6px;
+    }
+
+    .gate-sheet__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--g-hero-muted);
+    }
+
+    .gate-clock {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 14px 0 18px;
+        font-family: var(--font-guru-display);
+        font-optical-sizing: auto;
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+        line-height: 0.9;
+    }
+
+    .gate-clock time {
+        font-size: clamp(4.5rem, 24vw, 6.5rem);
+        letter-spacing: -0.03em;
+    }
+
+    /* Detik: satu-satunya yang bergerak di halaman ini. */
+    .gate-clock__sec {
+        font-size: clamp(1.25rem, 6vw, 1.75rem);
+        color: var(--g-accent);
+    }
+
+    .gate-rows {
+        margin: 0;
+    }
+
+    .gate-rows > div {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        column-gap: 14px;
+        padding: 14px 0;
+        border-top: 1px solid var(--g-hero-line);
+    }
+
+    .gate-rows svg {
+        grid-row: span 2;
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+        color: var(--g-hero-muted);
+    }
+
+    .gate-rows dt {
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .gate-rows dd {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--g-hero-muted);
+    }
+
+    /* ── Halaman auth ──────────────────────────────────────────────── */
+
+    .gate-auth {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Gema kecil dari lembar jam datang: tanggal dan jam, tanpa rincian. */
+    .gate-strip {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 16px;
+        background: var(--g-hero);
+        color: #FFFFFF;
+    }
+
+    .gate-strip span {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--g-hero-soft-ink);
+    }
+
+    .gate-strip time {
+        font-family: var(--font-guru-display);
+        font-optical-sizing: auto;
+        font-size: 28px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    .gate-intro h1 {
+        font-family: var(--font-guru-display);
+        font-optical-sizing: auto;
+        font-size: 30px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        line-height: 1.1;
+    }
+
+    .gate-intro p {
+        max-width: 40ch;
+        margin: 8px 0 0;
+        color: var(--g-muted);
+    }
+
+    .gate .form-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px;
+        border: 1px solid var(--g-border);
+        border-radius: 20px;
+        background: var(--g-surface);
+    }
+
+    .gate .form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .gate .field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .gate .input-wrap {
+        position: relative;
+    }
+
+    .gate .text-input {
+        display: block;
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 16px;
+        border: 1.5px solid var(--g-field);
+        border-radius: 12px;
+        background: var(--g-surface);
+        color: var(--g-ink);
+        font: inherit;
+        font-size: 16px;
+        transition: border-color 160ms var(--g-ease), box-shadow 160ms var(--g-ease);
+    }
+
+    .gate .text-input.has-trailing-action {
+        padding-right: 52px;
+    }
+
+    .gate .text-input::placeholder {
+        color: var(--g-muted);
+        opacity: 1;
+    }
+
+    .gate .text-input:focus {
+        outline: none;
+        border-color: var(--g-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-primary) 22%, transparent);
+    }
+
+    .gate .text-input[aria-invalid="true"] {
+        border-color: var(--g-attn);
+    }
+
+    .gate .password-toggle {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        color: var(--g-muted);
+        cursor: pointer;
+    }
+
+    .gate .password-toggle svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .gate .eye-closed,
+    .gate .password-toggle[data-visible="true"] .eye-open {
+        display: none;
+    }
+
+    .gate .password-toggle[data-visible="true"] .eye-closed {
+        display: block;
+    }
+
+    .gate .field-error {
+        margin: 8px 0 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--g-attn);
+    }
+
+    .gate .form-options {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+        font-size: 14px;
+    }
+
+    .gate .remember {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        cursor: pointer;
+    }
+
+    .gate .remember input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--g-primary);
+    }
+
+    .gate .text-link {
+        font-weight: 600;
+    }
+
+    .gate .panel-footer {
+        margin: 0;
+        font-size: 14px;
+        text-align: center;
+        color: var(--g-muted);
+    }
+
+    .gate .submit-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 56px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--g-hero);
+        color: #FFFFFF;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 160ms var(--g-ease), transform 150ms var(--g-ease);
+    }
+
+    .gate .submit-button:active {
+        transform: scale(0.98);
+    }
+
+    .gate .status-message,
+    .gate .error-message {
+        margin: 0;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+
+    .gate .status-message {
+        background: var(--g-primary-soft);
+    }
+
+    .gate .error-message {
+        background: var(--g-attn-soft);
+        color: var(--g-attn-ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .gate .submit-button:hover {
+            background: var(--g-primary-hover);
+        }
+
+        .gate .text-link:hover {
+            text-decoration: underline;
+        }
+    }
+
+    /* Tema gelap: tombol utama tetap hijau tua seperti kartu hero. */
+    .dark .gate .submit-button:hover {
+        background: var(--g-hero-2);
+    }
+
+    /* ── Layar lebar: salinan di kiri, lembar jam datang di kanan ───── */
+
+    @media (min-width: 56rem) {
+        .gate-page {
+            padding-block: 28px;
+            padding-inline: 40px;
+        }
+
+        .gate-home {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+            grid-template-areas: "pitch sheet" "cta sheet";
+            align-content: center;
+            column-gap: clamp(3rem, 8vw, 7rem);
+            row-gap: 32px;
+        }
+
+        .gate-pitch {
+            align-self: end;
+        }
+
+        .gate-pitch h1 {
+            font-size: clamp(3rem, 5.4vw, 4.5rem);
+        }
+
+        .gate-pitch p {
+            max-width: 38ch;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .gate-home > .gate-cta {
+            margin-top: 0;
+        }
+
+        .gate-cta {
+            position: static;
+            align-self: start;
+            align-items: flex-start;
+            padding-block: 0;
+            background: none;
+        }
+
+        .gate-cta .g-btn {
+            min-width: 15rem;
+        }
+
+        .gate-sheet {
+            align-self: center;
+            padding: 28px 28px 12px;
+        }
+
+        .gate-clock time {
+            font-size: 7rem;
+        }
+
+        .gate-page--auth {
+            padding-block: 40px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .gate .text-input,
+        .gate .submit-button {
+            transition: none;
+        }
+    }
+}
