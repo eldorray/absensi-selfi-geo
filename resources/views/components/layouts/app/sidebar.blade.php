@@ -50,7 +50,7 @@
                             @if ($isAdminUser)
                                 @php
                                     $masterActive = request()->routeIs('admin.academic-years.*', 'admin.offices.*', 'admin.users.*', 'admin.roles.*', 'admin.work-schedules.*');
-                                    $infoActive = request()->routeIs('admin.announcements.*', 'admin.account-switches.*');
+                                    $infoActive = request()->routeIs('admin.announcements.*', 'admin.reprimands.*', 'admin.account-switches.*');
                                     $hadirActive = request()->routeIs('admin.reports.*', 'admin.attendances.*', 'admin.leaves.*');
                                     $studentActive = request()->routeIs('admin.kesiswaan.*', 'admin.students.*', 'admin.school-classes.*', 'admin.homeroom-assignments.*');
                                     $pendingLeaveCount = \App\Models\Leave::pending()->count();
@@ -94,6 +94,7 @@
                                 {{-- Informasi --}}
                                 <x-layouts.sidebar-dropdown label="Informasi" icon="megaphone" :active="$infoActive">
                                     <x-layouts.sidebar-link href="{{ route('admin.announcements.index') }}" :active="request()->routeIs('admin.announcements.*')">Informasi</x-layouts.sidebar-link>
+                                    <x-layouts.sidebar-link href="{{ route('admin.reprimands.index') }}" :active="request()->routeIs('admin.reprimands.*')">Teguran</x-layouts.sidebar-link>
                                     <x-layouts.sidebar-link href="{{ route('admin.account-switches.index') }}" :active="request()->routeIs('admin.account-switches.*')">Riwayat Ganti Akun</x-layouts.sidebar-link>
                                 </x-layouts.sidebar-dropdown>
                             @else

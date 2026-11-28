@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\AttendanceStatus;
+use App\Services\LateCheckInNotifier;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,6 +50,20 @@ class Attendance extends Model
         'check_out_client_uuid',
         'check_out_synced_at',
     ];
+
+    /**
+     * A late check-in is reported to admins and the headmaster. Hooked here so
+     * the PWA and the mobile API share it; deferred so the push is sent after
+     * the response and never slows the check-in down.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Attendance $attendance): void {
+            if ($attendance->status === AttendanceStatus::Late) {
+                defer(fn () => app(LateCheckInNotifier::class)->notify($attendance));
+            }
+        });
+    }
 
     /**
      * The attributes that should be cast.

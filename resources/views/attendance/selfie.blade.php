@@ -1,5 +1,6 @@
 <x-layouts.mobile title="Absensi Masuk" backUrl="{{ route('attendance.dashboard') }}">
     <div x-data="attendanceForm()" x-init="init()" class="flex flex-col gap-4">
+        @include('attendance.partials.reprimands')
         @if ($todayAttendance)
             <x-guru.card variant="hero" aria-label="Absen masuk tercatat">
                 <div class="flex items-center justify-between gap-3">

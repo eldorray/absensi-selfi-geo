@@ -70,6 +70,14 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('settings/branding', [Settings\BrandingController::class, 'destroy'])->name('settings.branding.destroy');
     });
 
+    // Web push subscriptions (admin and kepala sekolah; enforced in the form request)
+    Route::post('push-subscriptions', [\App\Http\Controllers\PushSubscriptionController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('push-subscriptions.store');
+    Route::delete('push-subscriptions', [\App\Http\Controllers\PushSubscriptionController::class, 'destroy'])
+        ->middleware('throttle:10,1')
+        ->name('push-subscriptions.destroy');
+
     // Employee dashboard (SRP - separate controller)
     Route::get('attendance/dashboard', [Employee\DashboardController::class, 'index'])->name('attendance.dashboard');
     Route::get('attendance/my-class', [Employee\MyClassController::class, 'index'])->name('attendance.my-class.index');
@@ -121,6 +129,15 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/{record}/restore', [Employee\BkRecordController::class, 'restore'])->name('restore');
         Route::post('/{record}/follow-ups', [Employee\BkRecordController::class, 'followUp'])->name('follow-ups.store');
         Route::post('/{record}/parent-contacts', [Employee\BkRecordController::class, 'parentContact'])->name('parent-contacts.store');
+    });
+
+    // Teguran: pegawai menandai dibaca; kepala sekolah mengirim dan menarik.
+    Route::patch('attendance/reprimands/{reprimand}/read', [Employee\ReprimandController::class, 'read'])->name('attendance.reprimands.read');
+    Route::middleware('can-approve-leave')->prefix('attendance/reprimands')->name('attendance.reprimands.')->group(function () {
+        Route::get('/', [Employee\ReprimandController::class, 'index'])->name('index');
+        Route::get('/create', [Employee\ReprimandController::class, 'create'])->name('create');
+        Route::post('/', [Employee\ReprimandController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::delete('/{reprimand}', [Employee\ReprimandController::class, 'destroy'])->name('destroy');
     });
 
     // Employee profile routes (SRP - separate controller)
@@ -223,6 +240,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Announcement (Informasi) management
     Route::resource('announcements', Admin\AnnouncementController::class)->except(['show']);
     Route::patch('announcements/{announcement}/toggle', [Admin\AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+
+    // Teguran untuk pegawai
+    Route::resource('reprimands', Admin\ReprimandController::class)->only(['index', 'create', 'store', 'destroy']);
 
     // Reports
     Route::get('reports/daily', [Admin\ReportController::class, 'daily'])->name('reports.daily');
