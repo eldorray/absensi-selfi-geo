@@ -8,7 +8,7 @@
         ['is-izin', $data->monthlyLeaveDays],
         ['is-rest', max(0, $workDays - $recorded)],
     ];
-    $isHeadmaster = $user->role?->slug === 'kepala-sekolah';
+    $isHeadmaster = $user->isHeadmaster();
     $canBk = $user->canAccessBk() && ! $user->isAdmin();
     $isAffairs = $user->is_student_affairs_officer && in_array($user->office?->school_level, ['mi', 'smp'], true);
 @endphp
@@ -76,6 +76,8 @@
     <div class="g-dateline">
         <h1>{{ now()->locale('id')->isoFormat('dddd, D MMMM') }}</h1>
     </div>
+
+    @include('attendance.partials.reprimands')
 
     {{-- Kartu hero: status dan satu aksi yang relevan sekarang --}}
     <x-guru.card variant="hero" aria-label="Presensi hari ini" data-hero="today">
@@ -175,6 +177,8 @@
         <x-guru.list>
             @if ($isHeadmaster)
                 <x-guru.list-item :href="route('approval.leaves.index')" icon="clipboard" title="Persetujuan Izin" desc="Setujui atau tolak pengajuan guru" />
+                <x-guru.list-item :href="route('attendance.reprimands.index')" icon="megaphone" title="Teguran Guru" desc="Tegur guru di unit Anda" />
+                @include('partials.push-toggle', ['variant' => 'guru'])
             @endif
             <x-guru.list-item :href="route('attendance.leaves.index')" icon="doc" title="Pengajuan Izin" desc="Sakit, izin, cuti">
                 @if ($data->pendingLeaves > 0)

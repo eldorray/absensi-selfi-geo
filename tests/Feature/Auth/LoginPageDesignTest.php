@@ -11,10 +11,10 @@ it('keeps uploaded logo and application title in one centered brand lockup', fun
         ->assertSee('class="brand-logo"', false)
         ->assertSee('class="app-title"', false)
         ->assertSee('AbsenKu')
-        ->assertSee('grid-template-columns: 48px minmax(0, 1fr) 48px', false);
+        ->assertSee('class="gate-bar gate-bar--auth"', false);
 });
 
-it('renders the Material 3 login page with accessible controls', function () {
+it('renders the login page in the teacher app visual family with accessible controls', function () {
     $response = $this->get(route('login'));
 
     $response->assertSuccessful()
@@ -26,8 +26,10 @@ it('renders the Material 3 login page with accessible controls', function () {
         ->assertSee('name="remember" checked', false)
         ->assertSee('autocomplete="email"', false)
         ->assertSee('autocomplete="current-password"', false)
-        ->assertSee('class="phone-shell"', false)
-        ->assertSee('class="dynamic-island"', false)
+        ->assertSee('class="guru gate"', false)
+        ->assertSee('data-clock', false)
+        ->assertDontSee('phone-shell', false)
+        ->assertDontSee('dynamic-island', false)
         ->assertSee('data-theme-toggle', false)
         ->assertSee('data-password-toggle', false)
         ->assertSee('aria-label="Tampilkan password"', false)

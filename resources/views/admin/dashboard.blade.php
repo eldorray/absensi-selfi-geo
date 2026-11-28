@@ -42,6 +42,8 @@
             </div>
         </div>
 
+        @include('partials.push-toggle', ['variant' => 'admin'])
+
         {{-- Kehadiran hari ini + per kantor --}}
         <section aria-labelledby="judul-hadir" class="admin-glass-panel grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div class="flex flex-col gap-5 p-6 md:p-8">

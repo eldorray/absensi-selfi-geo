@@ -137,3 +137,56 @@ self.addEventListener('message', (event) => {
         self.skipWaiting();
     }
 });
+
+// Web push: the server sends {title, body, icon, tag, data: {url}}.
+self.addEventListener('push', (event) => {
+    let payload = {};
+    try {
+        payload = event.data ? event.data.json() : {};
+    } catch (e) {
+        payload = { body: event.data ? event.data.text() : '' };
+    }
+
+    // Always show something: iOS revokes the permission of a PWA whose pushes
+    // stay silent.
+    event.waitUntil(
+        self.registration.showNotification(payload.title || 'Absensi', {
+            body: payload.body || '',
+            icon: payload.icon || '/images/icons/icon-192.png?v=2',
+            badge: '/images/icons/icon-192.png?v=2',
+            tag: payload.tag,
+            data: payload.data || {},
+        })
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    // Only ever open our own pages, whatever the payload says. /dashboard
+    // forwards each role to its own beranda.
+    let target = new URL('/dashboard', self.location.origin);
+    try {
+        const wanted = new URL(event.notification.data?.url || '', self.location.origin);
+        if (wanted.origin === self.location.origin) {
+            target = wanted;
+        }
+    } catch (e) {}
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+            const open = windows.find((client) => 'navigate' in client);
+
+            if (!open) {
+                return self.clients.openWindow(target.href);
+            }
+
+            // Focus first, while the click still counts as a user gesture.
+            // navigate() rejects for a window this worker does not control:
+            // fall back to a new one instead of doing nothing.
+            return open.focus()
+                .then((client) => (client || open).navigate(target.href))
+                .catch(() => self.clients.openWindow(target.href));
+        })
+    );
+});

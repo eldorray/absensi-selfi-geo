@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 /**
  * @property int $id
@@ -30,7 +32,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasPushSubscriptions, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -135,6 +137,20 @@ class User extends Authenticatable
         return ! $this->isAdmin();
     }
 
+    public function isHeadmaster(): bool
+    {
+        return $this->role?->slug === 'kepala-sekolah';
+    }
+
+    /**
+     * Admin or headmaster: the people who are told about late check-ins and
+     * may reprimand staff.
+     */
+    public function canSupervise(): bool
+    {
+        return $this->isAdmin() || $this->isHeadmaster();
+    }
+
     public function canAccessBk(): bool
     {
         return $this->isAdmin()
@@ -216,6 +232,40 @@ class User extends Authenticatable
     public function workSchedules(): HasMany
     {
         return $this->hasMany(WorkSchedule::class);
+    }
+
+    /**
+     * Teguran yang ditujukan ke user ini.
+     *
+     * @return HasMany<Reprimand, $this>
+     */
+    public function reprimands(): HasMany
+    {
+        return $this->hasMany(Reprimand::class);
+    }
+
+    /**
+     * People the given sender may reprimand: admins reach every non-admin,
+     * a kepala sekolah only non-admins of their own office (never themself),
+     * anyone else nobody.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeReprimandableBy(Builder $query, User $sender): void
+    {
+        $query->whereDoesntHave('role', fn (Builder $role) => $role->where('is_admin', true));
+
+        if ($sender->isAdmin()) {
+            return;
+        }
+
+        if ($sender->isHeadmaster() && $sender->office_id !== null) {
+            $query->where('office_id', $sender->office_id)->whereKeyNot($sender->id);
+
+            return;
+        }
+
+        $query->whereRaw('1 = 0');
     }
 
     /**

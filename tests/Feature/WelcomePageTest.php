@@ -3,24 +3,38 @@
 use App\Models\Role;
 use App\Models\User;
 
-it('renders the Material 3 welcome gateway for guests', function () {
+// Halaman depan sekeluarga dengan PWA guru (token .guru) dan membuka dengan
+// "lembar jam datang": jam berjalan + apa saja yang dicatat saat absen.
+it('renders the welcome gateway in the teacher app visual family', function () {
     $response = $this->get(route('home'));
 
     $response->assertSuccessful()
         ->assertSee('Presensi yang siap saat Anda tiba.')
+        ->assertSee('Jam datang')
         ->assertSee('Verifikasi swafoto')
         ->assertSee('Verifikasi lokasi')
         ->assertSee('Masuk ke AbsenKu')
         ->assertSee('href="'.route('login').'"', false)
         ->assertSee('aria-label="Aktifkan tema gelap"', false)
         ->assertSee('data-theme-toggle', false)
-        ->assertSee('@media (min-width: 800px)', false)
-        ->assertSee('@media (max-width: 359px)', false)
-        ->assertSee('grid-template-columns: repeat(2, minmax(0, 1fr))', false)
-        ->assertSee('class="phone-shell"', false)
-        ->assertSee('class="dynamic-island"', false)
-        ->assertSee('width: 395px', false)
+        ->assertSee('<body class="guru gate">', false)
+        ->assertSee('data-clock', false)
+        ->assertSee(now()->locale('id')->isoFormat('dddd, D MMMM'))
+        ->assertDontSee('phone-shell', false)
+        ->assertDontSee('dynamic-island', false)
+        ->assertDontSee('--md-sys-color', false)
         ->assertDontSee('animate-blob');
+});
+
+it('keeps the gateway styles responsive, themed and calm for reduced motion', function () {
+    $css = (string) file_get_contents(resource_path('css/gate.css'));
+
+    expect($css)
+        ->toContain('@media (min-width: 56rem)')
+        ->toContain('prefers-reduced-motion: reduce')
+        ->toContain('.dark .gate')
+        ->toContain('var(--g-hero)')
+        ->and((string) file_get_contents(resource_path('css/app.css')))->toContain('@import "./gate.css";');
 });
 
 it('stores the welcome theme under the shared appearance key', function () {
