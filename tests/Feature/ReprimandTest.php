@@ -184,6 +184,40 @@ test('a teacher sees their unread reprimands on beranda and the check-in page', 
     }
 });
 
+// Teguran tampil sebagai pop-up yang melayang di atas halaman setiap kali
+// halaman dimuat, bukan sebagai kotak di dalam alur halaman.
+test('the reprimand opens as a modal pop-up when the page loads', function () {
+    $teacher = staffUser('guru');
+    reprimand($teacher, staffUser('admin'));
+
+    $this->actingAs($teacher)->get(route('attendance.dashboard'))
+        ->assertOk()
+        ->assertSee('<dialog class="g-dialog g-reprimand"', false)
+        ->assertSee('x-init="$el.showModal()"', false)
+        ->assertSee('aria-labelledby="judul-teguran"', false)
+        ->assertSee('Tutup')
+        ->assertDontSee('g-notice--warn', false);
+});
+
+test('a teacher without unread reprimands gets no pop-up', function () {
+    $this->actingAs(staffUser('guru'))->get(route('attendance.dashboard'))
+        ->assertOk()
+        ->assertDontSee('g-reprimand', false);
+});
+
+test('several unread reprimands pop up one at a time, oldest first', function () {
+    $teacher = staffUser('guru');
+    $admin = staffUser('admin');
+    $this->travelTo(now()->subHours(2), fn () => reprimand($teacher, $admin, 'Teguran pertama.'));
+    reprimand($teacher, $admin, 'Teguran kedua.');
+
+    $this->actingAs($teacher)->get(route('attendance.dashboard'))
+        ->assertOk()
+        ->assertSee('Teguran pertama.')
+        ->assertDontSee('Teguran kedua.')
+        ->assertSee('1 teguran lain menunggu setelah ini.');
+});
+
 test('a reprimand message is shown escaped', function () {
     $teacher = staffUser('guru');
     reprimand($teacher, staffUser('admin'), '<b>tebal</b><script>alert(1)</script>');

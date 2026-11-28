@@ -1324,6 +1324,9 @@
 
     .g-dialog {
         width: min(100% - 40px, 24rem);
+        /* Preflight Tailwind menolkan margin, padahal <dialog> modal bergantung pada
+           margin: auto untuk berada di tengah layar. */
+        margin: auto;
         padding: 20px;
         border: 0;
         border-radius: 20px;

@@ -37,12 +37,13 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
-        // Teguran yang belum diakui, untuk beranda dan halaman absen guru.
+        // Teguran yang belum diakui, untuk pop-up di beranda dan halaman absen
+        // guru. Terlama dulu: pop-up menampilkannya satu per satu.
         View::composer('attendance.partials.reprimands', function (ViewInstance $view): void {
             $view->with('reprimands', auth()->user()?->reprimands()
                 ->whereNull('read_at')
                 ->with('sender:id,name')
-                ->latest()
+                ->oldest()
                 ->get() ?? collect());
         });
     }
